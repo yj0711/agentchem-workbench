@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import statistics
 from dataclasses import dataclass
 
@@ -45,7 +46,11 @@ class AnalyticsService:
             ok = True
             for r in rows:
                 try:
-                    vals.append(float(r[key]))
+                    value = float(r[key])
+                    if not math.isfinite(value):
+                        ok = False
+                        break
+                    vals.append(value)
                 except (ValueError, TypeError):
                     ok = False
                     break

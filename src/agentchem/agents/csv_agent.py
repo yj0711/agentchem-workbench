@@ -24,14 +24,24 @@ class CSVAnalyticsAgent(Agent):
         if not isinstance(data, bytes):
             return AgentResult(agent=self.name, output="No CSV data provided.", confidence=0.0)
         _, rows = svc.parse(data)
+        if not rows:
+            return AgentResult(agent=self.name, output="The CSV contains no data rows.", confidence=0.0)
         stats, s1 = self._timed("describe", lambda: svc.describe(rows))
+        if not stats:
+            return AgentResult(agent=self.name, output="No column has a finite number in every row.",
+                               confidence=0.0, steps=[s1])
         anomalies, s2 = self._timed("anomalies", lambda: svc.anomalies(rows))
 
         target = self._infer_column(query, [s.name for s in stats])
-        maximize = any(w in query.lower() for w in ("best", "highest", "max", "most potent"))
-        # For potency (IC50) lower is better; flip if the metric looks like IC50.
-        if target and "ic50" in target.lower():
-            maximize = not maximize
+        q = query.lower()
+        if re.search(r"\b(highest|largest|maximum|max)\b", q):
+            maximize = True
+        elif re.search(r"\b(lowest|smallest|minimum|min)\b", q):
+            maximize = False
+        else:
+            maximize = any(w in q for w in ("best", "most potent"))
+            if target and "ic50" in target.lower():
+                maximize = "worst" in q
         best = svc.best_row(rows, target, maximize=maximize) if target else None
 
         lines = [f"Analyzed {len(rows)} rows across {len(stats)} numeric columns."]
@@ -54,5 +64,9 @@ class CSVAnalyticsAgent(Agent):
     def _infer_column(query: str, columns: list[str]) -> str | None:
         for col in columns:
             if re.search(re.escape(col), query, re.I):
+                return col
+        for col in columns:
+            stem = col.split("_", 1)[0]
+            if re.search(rf"\b{re.escape(stem)}\b", query, re.I):
                 return col
         return columns[0] if columns else None

@@ -45,11 +45,17 @@ class Citation(BaseModel):
     page: int | None = None
     section: str | None = None
     score: float
+    excerpt: str = ""
 
 
 class RetrievedChunk(BaseModel):
     chunk: Chunk
     score: float
+
+    def citation(self) -> Citation:
+        return Citation(filename=self.chunk.filename, chunk_id=self.chunk.chunk_id,
+                        page=self.chunk.page, section=self.chunk.section, score=self.score,
+                        excerpt=self.chunk.text)
 
 
 class AgentStep(BaseModel):
@@ -60,6 +66,11 @@ class AgentStep(BaseModel):
     ts: str = Field(default_factory=_now)
 
 
+class DatasetSource(BaseModel):
+    filename: str
+    sha256: str
+
+
 class Answer(BaseModel):
     query: str
     answer: str
@@ -68,4 +79,5 @@ class Answer(BaseModel):
     agent_route: list[str] = Field(default_factory=list)
     steps: list[AgentStep] = Field(default_factory=list)
     tokens_used: int = 0
+    dataset: DatasetSource | None = None
     latency_ms: float = 0.0

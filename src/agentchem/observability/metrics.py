@@ -1,6 +1,7 @@
 """In-process metrics: request counts, latency, tokens, retrieval stats."""
 from __future__ import annotations
 
+import math
 import statistics
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -25,7 +26,7 @@ class Metrics:
             "requests": self.requests,
             "total_tokens": self.total_tokens,
             "latency_ms_p50": round(statistics.median(lat), 2),
-            "latency_ms_p95": round(sorted(lat)[int(len(lat) * 0.95) - 1], 2) if lat else 0.0,
+            "latency_ms_p95": round(sorted(lat)[math.ceil(len(lat) * 0.95) - 1], 2),
             "latency_ms_mean": round(statistics.fmean(lat), 2),
             "by_agent": dict(self.by_agent),
         }

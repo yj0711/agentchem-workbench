@@ -30,7 +30,7 @@ class Coordinator:
         score = agent.can_handle(query)
         # Payload hints boost the obviously-correct agent.
         if agent.name == "csv_analytics" and isinstance(ctx.payload.get("csv_bytes"), bytes):
-            score += 0.5
+            score += 1.0
         if agent.name == "molecular_analysis" and ctx.payload.get("smiles"):
             score += 0.5
         return score

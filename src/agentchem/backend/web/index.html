@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>AgentChem · Research desk</title>
+<link rel="stylesheet" href="/workbench-assets/desk.css"><script type="module" src="/workbench-assets/desk.js"></script>
+</head><body>
+<header class="mast"><div class="mast-inner"><a class="brand" href="/" aria-label="AgentChem home"><span class="mark" aria-hidden="true">Ac</span>AgentChem</a>
+<nav aria-label="Workspace"><button data-page="desk" aria-current="page">Research desk</button><button data-page="library">Sources</button><button data-page="metrics">Metrics</button></nav>
+<button id="access" class="access" aria-haspopup="dialog">API access</button></div></header>
+<main>
+<section id="desk" aria-labelledby="desk-title">
+<div class="heading"><div><p class="eyebrow">Workspace</p><h1 id="desk-title">Research desk</h1></div><span class="status" id="service" role="status">Connecting…</span></div>
+<div class="desk-grid">
+<div class="col">
+<form class="panel composer" id="ask"><label class="panel-label" for="question">Research question</label>
+<textarea id="question" required maxlength="4000" rows="3" placeholder="What do the notes say about candidate_x solubility?"></textarea>
+<div class="actions"><label for="mode" class="sr">Question source</label><select id="mode"><option value="library">Source library</option><option value="csv">Analyze a CSV</option></select><button class="primary" id="submit">Run query <span aria-hidden="true">↗</span></button></div>
+<div id="csv-area" hidden><label for="csv">Dataset for this run</label><input type="file" id="csv" accept=".csv"></div>
+<button type="button" id="example" class="text-button">Use example question</button></form>
+<p id="message" class="feedback" role="status"></p>
+<article class="panel result"><div class="panel-head"><h2>Result</h2><button id="export" class="small" disabled>Export JSON</button></div>
+<p id="ran-query" class="muted" hidden></p><p id="answer" class="answer muted">Run a question to inspect its answer.</p>
+<dl id="run-meta" class="meta" hidden></dl><details id="trace" hidden><summary>Execution trace</summary><ol id="steps"></ol></details></article>
+</div>
+<aside class="panel evidence" aria-labelledby="ev-title"><div class="panel-head"><h2 id="ev-title">Evidence</h2><span class="count" id="source-count">0</span></div>
+<div id="evidence-body"><p class="muted">Cited passages appear here after a research query.</p></div></aside>
+</div></section>
+<section id="library" aria-labelledby="library-title" hidden><div class="heading"><div><p class="eyebrow">Workspace</p><h1 id="library-title">Source library</h1></div><button data-refresh="library" class="small">Refresh</button></div>
+<div class="panel"><form id="upload" class="upload"><div><label for="doc">Add a document</label><input id="doc" type="file" accept=".pdf,.csv,.md,.markdown,.txt,.json,.log" required></div><button class="primary">Add to library</button></form>
+<p class="feedback" id="upload-msg" role="status"></p><div id="documents"></div></div></section>
+<section id="metrics" aria-labelledby="metrics-title" hidden><div class="heading"><div><p class="eyebrow">Workspace</p><h1 id="metrics-title">Runtime metrics</h1></div><button data-refresh="metrics" class="small">Refresh</button></div>
+<div class="panel"><h2>Current server process</h2><div id="metric-body"></div></div></section>
+</main><dialog id="auth"><form id="auth-form"><h2>API access</h2><label for="token">Bearer token</label><input id="token" type="password" autocomplete="off" spellcheck="false"><p class="muted">Uses the API key configured on your server. The local demo default is dev-token.</p>
+<div class="actions"><button type="button" id="cancel" class="small">Cancel</button><button class="primary">Apply</button></div></form></dialog>
+</body></html>

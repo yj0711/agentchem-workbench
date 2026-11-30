@@ -22,29 +22,32 @@ def chunk_text(text: str, chunk_size: int = 800, overlap: int = 120) -> list[Tex
     page: int | None = None
     section: str | None = None
     buffer: list[str] = []
-    length = 0
+    if chunk_size <= 0 or overlap < 0:
+        raise ValueError("chunk_size must be positive and overlap nonnegative")
+    stride = chunk_size - min(overlap, chunk_size - 1)
 
     def flush() -> None:
-        nonlocal buffer, length
-        if buffer:
-            chunks.append(TextChunk(text="\n".join(buffer).strip(), page=page, section=section))
-            # keep an overlap tail
-            tail = "\n".join(buffer)[-overlap:]
-            buffer = [tail] if tail else []
-            length = len(tail)
+        block = "\n".join(buffer).strip()
+        for start in range(0, len(block), stride):
+            end = start + chunk_size
+            passage = block[start:end].strip()
+            if passage:
+                chunks.append(TextChunk(text=passage, page=page, section=section))
+            if end >= len(block):
+                break
+        buffer.clear()
 
     for line in text.splitlines():
         pm = _PAGE_RE.search(line)
         if pm:
+            flush()
             page = int(pm.group(1))
+            section = None
             line = _PAGE_RE.sub("", line)
         hm = _HEADING_RE.match(line)
         if hm:
             flush()
             section = hm.group(2).strip()
         buffer.append(line)
-        length += len(line) + 1
-        if length >= chunk_size:
-            flush()
     flush()
-    return [c for c in chunks if c.text]
+    return chunks

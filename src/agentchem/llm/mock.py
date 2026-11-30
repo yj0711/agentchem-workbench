@@ -25,14 +25,22 @@ class MockLLM(LLMProvider):
         if not context.strip():
             return "I don't have enough grounded context to answer that."
         # Pick the context sentences most lexically relevant to the question.
-        q_terms = {w for w in re.findall(r"[a-z0-9]+", question.lower()) if len(w) > 2}
-        sentences = re.split(r"(?<=[.!?])\s+|\n+", context)
+        ignored = {"the", "what", "which", "does", "about", "say", "are", "from"}
+        q_terms = set(re.findall(r"[a-z0-9_]{3,}", question.lower())) - ignored
+        sentences = []
+        for block in context.split("\n\n"):
+            lines = [line.strip() for line in block.splitlines() if line.strip()]
+            if lines and lines[0].startswith("[") and lines[0].endswith("]"):
+                lines.pop(0)
+            lines = [line for line in lines if not line.startswith("#")]
+            sentences.extend(re.split(r"(?<=[.!?])\s+", " ".join(lines)))
         scored = sorted(
             sentences,
-            key=lambda s: len(q_terms & set(re.findall(r"[a-z0-9]+", s.lower()))),
+            key=lambda s: len(q_terms & set(re.findall(r"[a-z0-9_]+", s.lower()))),
             reverse=True,
         )
-        top = [s.strip() for s in scored[:2] if s.strip()]
+        limit = 2 if "summar" in question.lower() else 1
+        top = [s.strip() for s in scored if s.strip()][:limit]
         body = " ".join(top) if top else context[:280]
         return f"Based on the retrieved sources: {body}"
 

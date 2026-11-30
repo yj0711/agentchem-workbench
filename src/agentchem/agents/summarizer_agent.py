@@ -23,10 +23,6 @@ class SummarizerAgent(Agent):
         result = ctx.llm.complete(  # type: ignore[attr-defined]
             [ChatMessage("system", "Summarize only from context."), ChatMessage("user", prompt)]
         )
-        from agentchem.core.models import Citation
-
-        cites = [Citation(filename=r.chunk.filename, chunk_id=r.chunk.chunk_id,
-                          page=r.chunk.page, section=r.chunk.section, score=r.score)
-                 for r in retrieved]
+        cites = [r.citation() for r in retrieved]
         return AgentResult(agent=self.name, output=result.text, citations=cites,
                            confidence=0.7, steps=[step], data={"tokens": result.tokens})

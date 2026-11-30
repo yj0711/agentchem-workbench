@@ -1,141 +1,60 @@
-# AgentChem
+# AgentChem Workbench
 
-**An agentic AI platform for scientific knowledge retrieval and molecular research workflows.**
+AgentChem is a local research desk for asking questions about documents and experiment tables. Its default model extracts text from the supplied sources. The browser shows the answer beside the passages returned by retrieval, along with their stable chunk identifiers. A CSV run records the selected file's name and SHA-256 fingerprint.
 
-> Upload papers, experiment CSVs, lab notes, and simulation logs. Ask research questions in natural language. A coordinator routes each question to a specialized agent — retrieval, tabular analytics, molecular analysis, or summarization — and returns a **grounded** answer with citations, a confidence score, and a full execution timeline. Not a chatbot: an autonomous research assistant with provenance you can trust.
+[Windows setup, GitHub commands and demo walkthrough](docs/windows-quickstart.md) · [Architecture](docs/architecture.md) · [Offline design](docs/adr/0002-offline-first.md)
 
-![ci](https://img.shields.io/badge/ci-passing-brightgreen)
-![tests](https://img.shields.io/badge/tests-22%20passing-brightgreen)
-![python](https://img.shields.io/badge/python-3.10%2B-blue)
-![ruff](https://img.shields.io/badge/lint-ruff-blue)
-![offline](https://img.shields.io/badge/runs-offline%2C%20no%20API%20key-success)
-![license](https://img.shields.io/badge/license-MIT-lightgrey)
+## Run locally
 
----
+Use Python 3.12 or 3.13. From the project root, run these commands in Windows PowerShell.
 
-## Why this exists
-
-Scientists drown in heterogeneous data — PDFs, assay spreadsheets, notebooks, simulation output. General chatbots answer confidently but **hallucinate citations** and can't run analysis. AgentChem is built the way a research software engineer would build it: a clean, modular platform where every answer is grounded in retrieved sources, tabular questions run real statistics, molecular questions use RDKit, and the whole thing is observable, secured, and reproducible.
-
-It runs **fully offline with no API key** (deterministic hashing embedder + grounded mock LLM), and swaps to any OpenAI-compatible backend with one environment variable.
-
-## Architecture
-
-```
-Upload ─► validate ─► chunk (page/section aware) ─► embed ─► VectorStore
-                                                        └► SQLite provenance (docs+chunks)
-
-Query ─► auth · rate-limit · injection screen
-      ─► Coordinator (transparent scoring)
-           ├─ research_retrieval   → RAG: retrieve · rank · cite · confidence
-           ├─ csv_analytics        → stats · best-row · z-score anomalies
-           ├─ molecular_analysis   → RDKit descriptors · Tanimoto · Lipinski
-           └─ document_summarizer  → grounded summary
-      ─► Answer { text, citations(provenance), confidence, route, timeline, tokens, latency }
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]" pypdf
+.\.venv\Scripts\python.exe -m agentchem.cli seed
+.\.venv\Scripts\python.exe -m uvicorn agentchem.backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-See [docs/architecture.md](docs/architecture.md) and the ADRs on the [custom orchestrator](docs/adr/0001-custom-orchestrator.md) and [offline-first design](docs/adr/0002-offline-first.md).
+Open [the research desk](http://127.0.0.1:8000). Each terminal uses the same local database when started in the same folder. You can also set `AGENTCHEM_DB_PATH` to an existing directory plus a filename. The local demo uses the bearer token `dev-token`. Set `AGENTCHEM_API_KEY` and use **API access** in the desk to supply a custom token. Initial package installation requires internet access.
 
-## Quickstart (no API key needed)
+## Reproduce a result
 
-```bash
-pip install -e ".[dev,rag]"          # add ,ui for the dashboard; ,chem for RDKit
-export AGENTCHEM_DB_PATH=/tmp/agentchem.db
-
-python -m agentchem.cli seed         # ingest sample_data/
-python -m agentchem.cli ask "What is the most potent compound in the assay notes?"
-python -m agentchem.cli ask "Which experiment has the best IC50 and any anomalies?"
+```powershell
+.\.venv\Scripts\python.exe scripts\verify_restart.py --out .runtime\restart.json
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m ruff check src tests scripts
 ```
 
-Example — a **knowledge** question, correctly routed and grounded:
+The restart check seeds a temporary SQLite database once. Two fresh Python processes independently rebuild the in-memory search index and answer the same question with automatic seeding disabled. The check compares their answers, ordered citations and excerpts, then reads each stored passage by its identifier. The JSON retains the timings of both runs. Their elapsed times may differ.
 
-```
-Route: research_retrieval  (confidence 0.66)
+## Try the research desk
 
-Based on the retrieved sources: Candidate_x showed the most potent inhibition
-in replicate 1 with an IC50 near 12 nM ...
+- **Source library** lists indexed documents and accepts uploads. An identical file is recognized by its content hash. The four bundled files are illustrative sample data.
+- **Research desk** accepts a question or a CSV. Try the example question about the lab notes. Open a source card to see its stored passage and source location. A match score describes the search engine's similarity measure.
+- **Analyze a CSV** uses the file selected for that run. With `sample_data/experiments.csv`, the lowest `ic50_nm` is 12 for E5 and the highest is 9800 for E6. These are individual rows in the sample spreadsheet. The selected file is analyzed in memory, and its fingerprint travels with the exported answer.
+- **Export JSON** saves the query, answer, agent ranking, trace, citations and timing. The first entry in the agent ranking is the one that ran. Agent scores are heuristics.
+- **Metrics** shows request counts and timing for the current API process. Restarting the process resets these counters.
 
-Sources:
-  - lab_notes.txt              (score 0.42)
-  - assay_protocol.md §Notes   (score 0.19)
-  - experiments.csv            (score 0.15)
-```
+## Implementation
 
-A **tabular** question routes to the analytics agent instead, computing the best experiment and flagging anomalies (z-score) — the coordinator picks the agent, you don't.
+| Component | Responsibility |
+| --- | --- |
+| FastAPI and browser client | Serve the desk, validate requests and expose uploads, document lists, queries and metrics |
+| SQLite | Keep document hashes, chunk IDs, source text, pages and sections on disk |
+| Hashing embedder and NumPy | Build a lexical search index at startup and rank passages by similarity |
+| Agent coordinator | Choose retrieval, tabular analysis, summarization or optional molecular analysis |
+| Streamlit | Additional views for analytics, molecular input and architecture |
 
-## Run the API + dashboard
+Use `pip install -e ".[ui]"` and `python -m streamlit run frontend/app.py` in the same environment for the Streamlit client. The FastAPI server must also be running. The optional `chem` extra enables RDKit and the `rag` extra installs FAISS and PDF support. API routes and request schemas are available at [the local API docs](http://127.0.0.1:8000/docs).
 
-```bash
-# API
-AGENTCHEM_DB_PATH=/tmp/agentchem.db uvicorn agentchem.backend.app:app --port 8000
-# Dashboard (separate terminal)
-streamlit run frontend/app.py
-# …or both in containers:
-docker compose -f docker/docker-compose.yml up --build
-```
+The default deployment is a single API worker with a local database. The search index is rebuilt on process startup. Multiple independent workers would need an index synchronization strategy. Improved page and section boundaries apply to newly ingested documents. Use a fresh demo database when comparing this release with an older import.
 
-The dashboard has pages for Home, Upload, Knowledge Base, Research Chat, Dataset Analytics, Molecular Viewer, System Metrics, and Architecture.
+## Design references and next measurements
 
-## Feature tour
+The evidence panel keeps source cards in retrieval order and expands the first passage. The palette and spacing draw on laboratory dashboard references, and the evidence interaction draws on research tools that let users inspect a supporting quote. [Pinterest Gestalt](https://github.com/pinterest/gestalt) · [Laboratory dashboard by George Railean](https://dribbble.com/shots/3029854-Laboratory-dashboard) · [Elicit's evidence workflow](https://support.elicit.com/en/articles/14759154-systematic-reviews-in-elicit)
 
-| Area | What it does |
-|---|---|
-| **Ingestion** | PDF/CSV/JSON/Markdown/text/logs → page- and section-aware chunks; content-addressed (SHA-256) so re-uploads dedupe |
-| **RAG** | Semantic retrieval, ranking, and answers with per-chunk citations (filename, page, section, score) and a retrieval-derived confidence |
-| **Multi-agent** | A coordinator scores and routes to retrieval / CSV analytics / molecular / summarizer agents |
-| **Molecular** | RDKit descriptors (MW, LogP, TPSA, H-bond donors/acceptors), Morgan fingerprints, Tanimoto similarity, Lipinski check |
-| **Analytics** | Summary stats, best/worst experiment, z-score anomaly detection — pandas-free so it runs in CI |
-| **Provenance** | Every answer's citations come only from retrieved chunks; no invented sources |
-| **Security** | Bearer auth, token-bucket rate limiting, prompt-injection detection, upload validation (extension + size + magic bytes), audit log |
-| **Observability** | Structured JSON logs, p50/p95 latency, token accounting, per-agent request counts via `/metrics` |
-| **DevOps** | Dockerfiles + compose, GitHub Actions (lint + tests + image build), ruff, pytest, typed models |
-
-## Tech stack
-
-Python · FastAPI + Pydantic v2 · custom typed agent orchestrator · NumPy / FAISS vector store · SQLite (repository pattern) · RDKit (optional) · Streamlit + Plotly UI · structlog · httpx · Typer CLI · pytest + ruff · Docker · GitHub Actions.
-
-## Project layout
-
-```
-src/agentchem/
-  core/          config, logging, models, exceptions
-  llm/           provider abstraction (mock | openai-compatible) + factory
-  embeddings/    hashing (offline) | openai + factory
-  vectorstore/   numpy | faiss + factory
-  database/      SQLite metadata repository (provenance)
-  ingestion/     loaders, page/section chunker, ingestion service
-  rag/           retrieval + grounded generation pipeline
-  agents/        base protocol, coordinator, 4 specialized agents, orchestrator
-  analytics/     stats + anomaly detection
-  chem/          RDKit molecular service (graceful fallback)
-  security/      auth, rate-limit, injection, upload validation, audit
-  observability/ metrics
-  backend/       FastAPI app + DI container + schemas
-  cli.py         seed / ask / stats
-frontend/app.py  Streamlit dashboard (8 pages)
-docker/          Dockerfiles + compose
-docs/            architecture + ADRs
-tests/           22 tests (chunker, embeddings, repo, rag, analytics, security, orchestrator)
-sample_data/     assay protocol, experiments CSV, lab notes, simulation JSON
-```
-
-## Testing & quality
-
-```bash
-AGENTCHEM_DB_PATH=/tmp/ci.db pytest --cov=agentchem   # 22 passing
-ruff check src tests                                  # clean
-```
-
-Tests are deterministic and offline: they cover chunking/provenance, embedding normalization and retrieval ranking, the repository, grounded RAG (asserting citations are real and empty-KB is low-confidence), analytics/anomalies, all security controls, and agent routing.
-
-## Configuration (env vars, `AGENTCHEM_` prefix)
-
-`LLM_PROVIDER` (mock|openai) · `LLM_BASE_URL` · `LLM_MODEL` · `LLM_API_KEY` · `EMBED_PROVIDER` · `VECTOR_BACKEND` (numpy|faiss) · `DB_PATH` · `TOP_K` · `CHUNK_SIZE` · `API_KEY` · `RATE_LIMIT_PER_MIN` · `MAX_UPLOAD_MB`.
-
-## Roadmap
-
-Cross-encoder re-ranking · multi-hop agent plans · streaming answers · per-document ACLs · pgvector backend · OpenTelemetry traces · eval harness for retrieval quality.
+For a larger corpus, measure startup time and memory against the number of indexed passages. For retrieval quality, label expected sources for a set of questions and count how often the expected passage appears first or in the first three results. These would extend the restart evidence available today.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

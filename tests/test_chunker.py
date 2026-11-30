@@ -18,3 +18,13 @@ def test_tracks_pages():
 def test_non_empty():
     chunks = chunk_text("just some plain text without headings", chunk_size=1000)
     assert len(chunks) == 1
+
+
+def test_overlap_stays_within_the_cited_page_and_section():
+    text = "[[page:1]]\n# Alpha\nfirst record\n# Beta\nsecond record\n[[page:2]]\nthird record"
+    chunks = chunk_text(text, chunk_size=100, overlap=20)
+    assert [(c.page, c.section, c.text) for c in chunks] == [
+        (1, "Alpha", "# Alpha\nfirst record"),
+        (1, "Beta", "# Beta\nsecond record"),
+        (2, None, "third record"),
+    ]

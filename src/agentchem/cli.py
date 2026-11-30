@@ -27,11 +27,12 @@ def seed() -> None:
 
 
 @app.command()
-def ask(query: str, smiles: str = "") -> None:
-    """Ask a question. Seeds from sample_data if the KB is empty."""
+def ask(query: str, smiles: str = "", auto_seed: bool = True,
+        record: Path | None = None) -> None:
+    """Ask a question. Use --record for JSON or --no-auto-seed to verify stored data."""
     c = Container()
     c.rehydrate()
-    if c.store.size() == 0 and _SAMPLE_DIR.exists():
+    if auto_seed and c.store.size() == 0 and _SAMPLE_DIR.exists():
         for path in sorted(_SAMPLE_DIR.iterdir()):
             if path.is_file():
                 c.ingestion.ingest(path.name, path.read_bytes())
@@ -44,6 +45,8 @@ def ask(query: str, smiles: str = "") -> None:
     if csv_files and any(t in query.lower() for t in tabular):
         payload["csv_bytes"] = csv_files[0].read_bytes()
     ans = c.orchestrator.handle(query, payload)
+    if record is not None:
+        record.write_text(ans.model_dump_json(indent=2), encoding="utf-8")
     typer.echo(f"\nRoute: {ans.agent_route[0]}  (confidence {ans.confidence})")
     typer.echo(f"\n{ans.answer}\n")
     if ans.citations:

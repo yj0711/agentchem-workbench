@@ -11,10 +11,12 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev,rag]"
       - name: Lint
-        run: ruff check src tests
+        run: ruff check src tests scripts
       - name: Tests
         env: { AGENTCHEM_DB_PATH: "/tmp/ci.db" }
         run: pytest --cov=agentchem --cov-report=term-missing
+      - name: Verify citations across fresh processes
+        run: python scripts/verify_restart.py
   build-images:
     needs: test
     runs-on: ubuntu-latest

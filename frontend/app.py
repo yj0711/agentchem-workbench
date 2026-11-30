@@ -97,6 +97,12 @@ elif page == "Dataset Analytics":
         import pandas as pd
 
         df = pd.read_csv(up)
+        response = api_post("/analyze-csv", data={"query": q},
+                            files={"file": (up.name, up.getvalue(), "text/csv")})
+        if response.is_success:
+            st.text(response.json()["answer"])
+        else:
+            st.error(response.json().get("detail", "Analysis failed."))
         st.dataframe(df, use_container_width=True)
         num = df.select_dtypes("number")
         if not num.empty:

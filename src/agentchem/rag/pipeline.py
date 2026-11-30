@@ -7,7 +7,7 @@ are visibly low-confidence.
 """
 from __future__ import annotations
 
-from agentchem.core.models import Answer, Citation, RetrievedChunk
+from agentchem.core.models import Answer, RetrievedChunk
 from agentchem.database import MetadataRepository
 from agentchem.embeddings import Embedder
 from agentchem.llm import ChatMessage, LLMProvider
@@ -50,11 +50,7 @@ class RAGPipeline:
         result = self.llm.complete(
             [ChatMessage("system", _SYSTEM), ChatMessage("user", prompt)]
         )
-        citations = [
-            Citation(filename=r.chunk.filename, chunk_id=r.chunk.chunk_id,
-                     page=r.chunk.page, section=r.chunk.section, score=r.score)
-            for r in retrieved
-        ]
+        citations = [r.citation() for r in retrieved]
         confidence = round(_confidence(retrieved), 3)
         return Answer(query=query, answer=result.text, citations=citations,
                       confidence=confidence, tokens_used=result.tokens)
