@@ -1,0 +1,20 @@
+from agentchem.ingestion.chunker import chunk_text
+
+
+def test_tracks_sections():
+    text = "# Intro\nhello world\n# Methods\nwe did science here"
+    chunks = chunk_text(text, chunk_size=10, overlap=0)
+    sections = {c.section for c in chunks}
+    assert "Intro" in sections and "Methods" in sections
+
+
+def test_tracks_pages():
+    text = "[[page:1]]\nalpha content\n[[page:2]]\nbeta content"
+    chunks = chunk_text(text, chunk_size=5, overlap=0)
+    pages = {c.page for c in chunks}
+    assert 1 in pages and 2 in pages
+
+
+def test_non_empty():
+    chunks = chunk_text("just some plain text without headings", chunk_size=1000)
+    assert len(chunks) == 1

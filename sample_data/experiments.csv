@@ -1,0 +1,7 @@
+experiment_id,compound,ic50_nm,solubility_ugml,replicate
+E1,aspirin,120,4200,1
+E2,aspirin,150,4100,2
+E3,ibuprofen,90,210,1
+E4,ibuprofen,88,205,2
+E5,candidate_x,12,180,1
+E6,candidate_x,9800,175,2

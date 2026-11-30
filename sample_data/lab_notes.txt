@@ -1,0 +1,5 @@
+Lab notebook - week 14.
+Ran the kinase assay across the aspirin, ibuprofen, and candidate_x series.
+Candidate_x is the lead: single-digit-to-low-nM potency when the assay behaves.
+Solubility of candidate_x is lower than the reference NSAIDs, ~180 ug/mL, which
+may complicate formulation. Aspirin remains highly soluble but weakly potent.

@@ -1,0 +1,15 @@
+services:
+  api:
+    build: { context: .., dockerfile: docker/Dockerfile.api }
+    ports: ["8000:8000"]
+    environment:
+      AGENTCHEM_API_KEY: "dev-token"
+      AGENTCHEM_LLM_PROVIDER: "mock"
+      AGENTCHEM_DB_PATH: "/tmp/agentchem.db"
+  ui:
+    build: { context: .., dockerfile: docker/Dockerfile.ui }
+    ports: ["8501:8501"]
+    environment:
+      AGENTCHEM_API_URL: "http://api:8000"
+      AGENTCHEM_API_KEY: "dev-token"
+    depends_on: [api]

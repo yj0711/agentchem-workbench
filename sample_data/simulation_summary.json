@@ -1,0 +1,8 @@
+{
+  "system": "target_kinase_candidate_x",
+  "method": "molecular_dynamics",
+  "ns_simulated": 500,
+  "binding_free_energy_kcal_mol": -9.8,
+  "rmsd_stable": true,
+  "notes": "Candidate_x maintains a stable hydrogen-bond network in the hinge region."
+}
