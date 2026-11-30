@@ -8,17 +8,18 @@
 <button id="access" class="access" aria-haspopup="dialog">API access</button></div></header>
 <main>
 <section id="desk" aria-labelledby="desk-title">
-<div class="heading"><div><p class="eyebrow">Workspace</p><h1 id="desk-title">Research desk</h1></div><span class="status" id="service" role="status">Connecting…</span></div>
+<div class="heading"><h1 id="desk-title">Research desk</h1><span class="status" id="service" role="status">Connecting…</span></div>
 <div class="desk-grid">
 <div class="col">
 <form class="panel composer" id="ask"><label class="panel-label" for="question">Research question</label>
-<textarea id="question" required maxlength="4000" rows="3" placeholder="What do the notes say about candidate_x solubility?"></textarea>
+<textarea id="question" required maxlength="4000" rows="2" placeholder="What do the notes say about candidate_x solubility?"></textarea>
 <div class="actions"><label for="mode" class="sr">Question source</label><select id="mode"><option value="library">Source library</option><option value="csv">Analyze a CSV</option></select><button class="primary" id="submit">Run query <span aria-hidden="true">↗</span></button></div>
 <div id="csv-area" hidden><label for="csv">Dataset for this run</label><input type="file" id="csv" accept=".csv"></div>
 <button type="button" id="example" class="text-button">Use example question</button></form>
 <p id="message" class="feedback" role="status"></p>
 <article class="panel result"><div class="panel-head"><h2>Result</h2><button id="export" class="small" disabled>Export JSON</button></div>
 <p id="ran-query" class="muted" hidden></p><p id="answer" class="answer muted">Run a question to inspect its answer.</p>
+<a id="view-passage" class="passage-link" hidden>View cited passage</a>
 <dl id="run-meta" class="meta" hidden></dl><details id="trace" hidden><summary>Execution trace</summary><ol id="steps"></ol></details></article>
 </div>
 <aside class="panel evidence" aria-labelledby="ev-title"><div class="panel-head"><h2 id="ev-title">Evidence</h2><span class="count" id="source-count">0</span></div>

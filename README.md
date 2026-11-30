@@ -2,7 +2,9 @@
 
 AgentChem is a local research desk for asking questions about documents and experiment tables. Its default model extracts text from the supplied sources. The browser shows the answer beside the passages returned by retrieval, along with their stable chunk identifiers. A CSV run records the selected file's name and SHA-256 fingerprint.
 
-[Windows setup, GitHub commands and demo walkthrough](docs/windows-quickstart.md) · [Architecture](docs/architecture.md) · [Offline design](docs/adr/0002-offline-first.md)
+[Interactive frontend preview](docs/AgentChem-Preview.html) · [Windows setup and GitHub commands](docs/windows-quickstart.md) · [Architecture](docs/architecture.md) · [Offline design](docs/adr/0002-offline-first.md)
+
+Open `docs/AgentChem-Preview.html` in a browser to explore two recorded runs offline. Choose **Lab notes** to jump from an answer to the matching source sentence. Choose **Experiment CSV** to inspect a calculation and its input file. The live app accepts your own questions and uploads.
 
 ## Run locally
 

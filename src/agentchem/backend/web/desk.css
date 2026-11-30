@@ -217,7 +217,7 @@ textarea {
   background:transparent;
   padding:16px 0;
   margin:5px 0;
-  min-height:100px;
+  min-height:78px;
   font:23px/1.35 var(--display);
   letter-spacing:-.02em;
 }
@@ -277,6 +277,33 @@ select,.small,input[type=password] {
 .answer {
   line-height:1.7;
   margin-bottom:6px;
+}
+
+.passage-link {
+  display:inline-block;
+  margin-top:8px;
+  color:var(--green);
+  text-underline-offset:3px;
+  font-size:14px;
+  font-weight:600;
+}
+
+blockquote mark {
+  color:var(--ink);
+  background-color:#e5efb7;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+
+@media(max-width:520px) {
+  #desk .heading {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:10px;
+  }
+  #desk .heading .status {
+    max-width:none;
+  }
 }
 
 .meta {

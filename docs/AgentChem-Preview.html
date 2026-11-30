@@ -1,0 +1,774 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>AgentChem · Interactive frontend preview</title>
+<style>:root {
+  --ink:#182d2b;
+  --muted:#516964;
+  --line:#ccd5ce;
+  --paper:#f7f7f0;
+  --white:#fffefa;
+  --green:#155e51;
+  --pale:#e4f0e8;
+  --warn:#93411b;
+  --ui:"Inter","Segoe UI",sans-serif;
+  --display:"Instrument Serif",Georgia,serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+[hidden] {
+  display:none!important;
+}
+
+body {
+  margin:0;
+  color:var(--ink);
+  background:var(--paper);
+  font:16px/1.5 var(--ui);
+}
+
+button,select,input,textarea {
+  font:inherit;
+  color:inherit;
+}
+
+button,select,summary {
+  cursor:pointer;
+}
+
+button {
+  background:none;
+  border:0;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible {
+  outline:3px solid #267fba;
+  outline-offset:3px;
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:default;
+}
+
+.mast {
+  background:#163830;
+  color:#f3f6eb;
+}
+
+.mast-inner,main {
+  max-width:1280px;
+  margin:auto;
+  padding:0 clamp(18px,5vw,76px);
+}
+
+.mast-inner {
+  display:flex;
+  align-items:center;
+  gap:clamp(20px,5vw,72px);
+  min-height:76px;
+}
+
+.brand {
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  font-size:21px;
+  font-weight:650;
+  letter-spacing:-.05em;
+  color:inherit;
+  text-decoration:none;
+}
+
+.mark {
+  font:22px/1 var(--display);
+  border:1px solid #a0b7a5;
+  background:#224d40;
+  border-radius:6px 6px 6px 2px;
+  padding:6px;
+  color:#dff4c7;
+}
+
+.mast nav {
+  align-self:stretch;
+  display:flex;
+  gap:18px;
+}
+
+.mast nav button {
+  padding:6px 3px 3px;
+  color:#c9d7cc;
+  border-bottom:3px solid transparent;
+  font-size:14px;
+}
+
+.mast nav button[aria-current] {
+  border-color:#bddcb0;
+  color:white;
+}
+
+.access {
+  margin-left:auto;
+  color:#e2ecdf;
+  border:1px solid #749284;
+  padding:7px 12px;
+  border-radius:5px;
+  font-size:13px;
+}
+
+main {
+  padding-bottom:65px;
+}
+
+.heading,.panel-head,.actions,.upload {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.heading {
+  margin:44px 0 27px;
+}
+
+.eyebrow,.panel-label,.count,.status {
+  font-family:var(--mono);
+}
+
+.eyebrow {
+  margin:0;
+  color:var(--green);
+  font-size:12px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+
+h1,h2,p {
+  margin-top:0;
+}
+
+h1,h2 {
+  font-family:var(--display);
+  font-weight:400;
+}
+
+h1 {
+  font-size:clamp(44px,5.8vw,76px);
+  line-height:1.05;
+  letter-spacing:-.055em;
+  margin:7px 0 0;
+}
+
+h2 {
+  font-size:28px;
+  letter-spacing:-.04em;
+  line-height:1.15;
+  margin:0;
+}
+
+label {
+  display:block;
+  font-weight:600;
+}
+
+.panel-label {
+  font-size:13px;
+  font-weight:600;
+}
+
+.status,.count {
+  font-size:12px;
+  border-radius:20px;
+  background:var(--pale);
+  color:#234d3b;
+  padding:5px 12px;
+}
+
+.desk-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);
+  gap:22px;
+  align-items:start;
+}
+
+.col {
+  min-width:0;
+}
+
+.panel {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:clamp(18px,2.2vw,29px);
+}
+
+.panel-head {
+  margin-bottom:20px;
+}
+
+.composer {
+  border-top:3px solid var(--green);
+}
+
+textarea {
+  width:100%;
+  resize:vertical;
+  border:none;
+  background:transparent;
+  padding:16px 0;
+  margin:5px 0;
+  min-height:78px;
+  font:23px/1.35 var(--display);
+  letter-spacing:-.02em;
+}
+
+textarea::placeholder {
+  color:#64776a;
+}
+
+select,.small,input[type=password] {
+  border:1px solid #abb9af;
+  border-radius:5px;
+  background:var(--white);
+  padding:8px 11px;
+}
+
+.small,select,.primary {
+  font-size:14px;
+}
+
+.primary {
+  background:var(--green);
+  color:white;
+  border-radius:5px;
+  padding:10px 17px;
+  font-weight:620;
+}
+
+.primary:hover {
+  background:#0e4a3e;
+}
+
+.text-button {
+  margin:15px 0 0;
+  padding:0;
+  color:var(--green);
+  font-size:13px;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+.result {
+  margin-top:18px;
+}
+
+.muted {
+  color:var(--muted);
+}
+
+.answer,blockquote,.file,td {
+  overflow-wrap:anywhere;
+}
+
+.answer,blockquote {
+  white-space:pre-wrap;
+}
+
+.answer {
+  line-height:1.7;
+  margin-bottom:6px;
+}
+
+.passage-link {
+  display:inline-block;
+  margin-top:8px;
+  color:var(--green);
+  text-underline-offset:3px;
+  font-size:14px;
+  font-weight:600;
+}
+
+blockquote mark {
+  color:var(--ink);
+  background-color:#e5efb7;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+
+@media(max-width:520px) {
+  #desk .heading {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:10px;
+  }
+  #desk .heading .status {
+    max-width:none;
+  }
+}
+
+.meta {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+  gap:12px;
+  margin:20px 0 10px;
+  padding:14px 0;
+  border-top:1px solid var(--line);
+}
+
+dt,.location {
+  color:var(--muted);
+  font-size:12px;
+}
+
+dd,.mono,code,.location {
+  font-family:var(--mono);
+}
+
+dd {
+  margin:3px 0;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+
+.feedback:empty {
+  display:none;
+}
+
+.feedback {
+  margin:12px 0 0;
+  color:var(--green);
+}
+
+.error {
+  color:#973317;
+}
+
+.evidence {
+  background:#f0f3eb;
+}
+
+.source {
+  border:1px solid var(--line);
+  background:var(--white);
+  border-radius:5px;
+  margin-top:10px;
+}
+
+.source summary {
+  padding:12px 14px;
+}
+
+.source .location {
+  display:block;
+  padding-left:16px;
+}
+
+.source .content {
+  padding:0 14px 14px;
+}
+
+.file {
+  font-weight:600;
+  font-size:14px;
+}
+
+blockquote {
+  border-left:3px solid #829c7d;
+  margin:6px 0 10px;
+  padding:0 0 0 11px;
+  font:16px/1.55 var(--display);
+}
+
+.content code {
+  font-size:11px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+
+.evidence p:last-child {
+  margin-bottom:0;
+}
+
+#steps {
+  padding-left:22px;
+}
+
+#steps li {
+  margin:7px 0;
+}
+
+.upload {
+  align-items:end;
+}
+
+.upload label,#csv-area label {
+  margin:10px 0 5px;
+}
+
+input[type=file] {
+  max-width:100%;
+  font-size:14px;
+}
+
+.shelf {
+  margin-top:20px;
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+}
+
+th,td {
+  padding:11px 8px;
+  border-bottom:1px solid var(--line);
+}
+
+th {
+  font-size:13px;
+  color:var(--muted);
+}
+
+dialog {
+  width:min(410px,90vw);
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--white);
+  color:var(--ink);
+  padding:24px;
+}
+
+dialog::backdrop {
+  background:#122a2288;
+}
+
+dialog label {
+  margin:18px 0 6px;
+}
+
+dialog input {
+  width:100%;
+}
+
+dialog p {
+  font-size:13px;
+  margin:12px 0 22px;
+}
+
+.sr {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+
+@media(max-width:800px) {
+  .desk-grid {
+    grid-template-columns:1fr;
+  }
+  .heading {
+    margin:27px 0 20px;
+  }
+  .mast-inner {
+    flex-wrap:wrap;
+    gap:8px 18px;
+    padding-top:13px;
+  }
+  .mast nav {
+    order:3;
+    width:100%;
+    min-height:45px;
+  }
+  .access {
+    margin-left:auto;
+  }
+  .upload {
+    align-items:start;
+    flex-direction:column;
+  }
+  .panel-head {
+    margin-bottom:14px;
+  }
+  .heading .status {
+    max-width:125px;
+    text-align:center;
+  }
+}
+
+.preview-mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.preview-mode label{font-size:13px}.preview-question{font:clamp(22px,3.2vw,32px)/1.25 var(--display);margin:12px 0 22px}.preview-kind{margin-left:auto;color:#daeadc;font:13px var(--mono)}
+@media(max-width:520px){.preview-kind{font-size:11px}.preview-mode select{max-width:100%}}</style>
+</head><body>
+<header class="mast"><div class="mast-inner"><a class="brand" href="#desk" onclick="document.querySelector('[data-page=desk]').click()" aria-label="AgentChem home"><span class="mark" aria-hidden="true">Ac</span>AgentChem</a>
+<nav aria-label="Workspace"><button data-page="desk" aria-current="page">Research desk</button><button data-page="library">Sources</button><button data-page="metrics">Metrics</button></nav>
+<span class="preview-kind">Interactive preview</span><button hidden="" id="access" class="access" aria-haspopup="dialog">API access</button></div></header>
+<main>
+<section id="desk" aria-labelledby="desk-title">
+<div class="heading"><h1 id="desk-title">Research desk</h1><span class="status" id="service" role="status">Recorded session</span></div>
+<div class="desk-grid">
+<div class="col">
+<article class="panel composer"><span class="panel-label">Research question</span><p id="sample-question" class="preview-question">What do the lab notes say about candidate_x solubility?</p><div class="preview-mode"><label for="recorded-run">Recorded example</label><select id="recorded-run"><option value="0">Lab notes</option><option value="1">Experiment CSV</option></select></div></article><form hidden="" class="panel composer" id="ask"><label class="panel-label" for="question">Research question</label>
+<textarea id="question" required="" maxlength="4000" rows="2" placeholder="What do the notes say about candidate_x solubility?"></textarea>
+<div class="actions"><label for="mode" class="sr">Question source</label><select id="mode"><option value="library">Source library</option><option value="csv">Analyze a CSV</option></select><button class="primary" id="submit">Run query <span aria-hidden="true">↗</span></button></div>
+<div id="csv-area" hidden=""><label for="csv">Dataset for this run</label><input type="file" id="csv" accept=".csv"></div>
+<button type="button" id="example" class="text-button">Use example question</button></form>
+<p id="message" class="feedback" role="status"></p>
+<article class="panel result"><div class="panel-head"><h2>Result</h2><button id="export" class="small">Export JSON</button></div>
+<p id="ran-query" class="muted" hidden="">Answered question: What do the lab notes say about candidate_x solubility?</p><p id="answer" class="answer">Solubility of candidate_x is lower than the reference NSAIDs, ~180 ug/mL, which may complicate formulation.</p>
+<a id="view-passage" class="passage-link" href="#citation-1">View cited passage</a>
+<dl id="run-meta" class="meta"><div><dt>Selected agent</dt><dd>Retrieval</dd></div><div><dt>Server latency</dt><dd>41.53 ms</dd></div><div title="An agent-specific heuristic on a scale of 0 to 1."><dt>Agent score</dt><dd>0.58</dd></div></dl><details id="trace"><summary>Execution trace</summary><ol id="steps"><li>rag.answer · 41.16 ms</li></ol></details></article>
+</div>
+<aside class="panel evidence" aria-labelledby="ev-title"><div class="panel-head"><h2 id="ev-title">Evidence</h2><span class="count" id="source-count">4</span></div>
+<div id="evidence-body"><details class="source" id="citation-1" open=""><summary><span class="file">lab_notes.txt</span><span class="location">match 0.30</span></summary><div class="content"><blockquote>Lab notebook - week 14.
+Ran the kinase assay across the aspirin, ibuprofen, and candidate_x series.
+Candidate_x is the lead: single-digit-to-low-nM potency when the assay behaves.
+<mark>Solubility of candidate_x is lower than the reference NSAIDs, ~180 ug/mL, which
+may complicate formulation.</mark> Aspirin remains highly soluble but weakly potent.</blockquote><code>68357d04ec10-0</code></div></details><details class="source" id="citation-2"><summary><span class="file">simulation_summary.json</span><span class="location">match 0.20</span></summary><div class="content"><blockquote>{
+  "system": "target_kinase_candidate_x",
+  "method": "molecular_dynamics",
+  "ns_simulated": 500,
+  "binding_free_energy_kcal_mol": -9.8,
+  "rmsd_stable": true,
+  "notes": "Candidate_x maintains a stable hydrogen-bond network in the hinge region."
+}</blockquote><code>cc8d65fc9f1d-0</code></div></details><details class="source" id="citation-3"><summary><span class="file">experiments.csv</span><span class="location">match 0.12</span></summary><div class="content"><blockquote>experiment_id,compound,ic50_nm,solubility_ugml,replicate
+E1,aspirin,120,4200,1
+E2,aspirin,150,4100,2
+E3,ibuprofen,90,210,1
+E4,ibuprofen,88,205,2
+E5,candidate_x,12,180,1
+E6,candidate_x,9800,175,2</blockquote><code>4c9b60e92652-0</code></div></details><details class="source" id="citation-4"><summary><span class="file">assay_protocol.md</span><span class="location">Notes · match 0.10</span></summary><div class="content"><blockquote>## Notes
+Candidate_x showed the most potent inhibition in replicate 1 with an IC50 near
+12 nM, though replicate 2 was anomalous and should be repeated.</blockquote><code>d6053a959c29-4</code></div></details></div></aside>
+</div></section>
+<section id="library" aria-labelledby="library-title" hidden=""><div class="heading"><div><p class="eyebrow">Workspace</p><h1 id="library-title">Source library</h1></div><button hidden="" data-refresh="library" class="small">Refresh</button></div>
+<div class="panel"><form hidden="" id="upload" class="upload"><div><label for="doc">Add a document</label><input id="doc" type="file" accept=".pdf,.csv,.md,.markdown,.txt,.json,.log" required=""></div><button class="primary">Add to library</button></form>
+<p class="feedback" id="upload-msg" role="status"></p><div id="documents"><div class="shelf"><table><thead><tr><th scope="col">Filename</th><th scope="col">Type</th><th scope="col">Passages</th></tr></thead><tbody><tr><td>simulation_summary.json</td><td>json</td><td>1</td></tr><tr><td>lab_notes.txt</td><td>text</td><td>1</td></tr><tr><td>experiments.csv</td><td>csv</td><td>1</td></tr><tr><td>assay_protocol.md</td><td>markdown</td><td>5</td></tr></tbody></table></div></div></div></section>
+<section id="metrics" aria-labelledby="metrics-title" hidden=""><div class="heading"><div><p class="eyebrow">Workspace</p><h1 id="metrics-title">Runtime metrics</h1></div><button hidden="" data-refresh="metrics" class="small">Refresh</button></div>
+<div class="panel"><h2>Recorded server session</h2><div id="metric-body"><dl class="meta"><div><dt>Completed queries</dt><dd>2</dd></div><div><dt>Median latency</dt><dd>24.18 ms</dd></div><div><dt>95th percentile</dt><dd>41.53 ms</dd></div><div><dt>Reported tokens</dt><dd>312</dd></div></dl><div class="shelf"><table><thead><tr><th scope="col">Agent</th><th scope="col">Queries</th></tr></thead><tbody><tr><td>Retrieval</td><td>1</td></tr><tr><td>CSV analytics</td><td>1</td></tr></tbody></table></div></div></div></section>
+</main><dialog id="auth"><form id="auth-form"><h2>API access</h2><label for="token">Bearer token</label><input id="token" type="password" autocomplete="off" spellcheck="false"><p class="muted">Uses the API key configured on your server. The local demo default is dev-token.</p>
+<div class="actions"><button type="button" id="cancel" class="small">Cancel</button><button class="primary">Apply</button></div></form></dialog>
+<script>const byId = (id) => document.getElementById(id);
+const tabs = [...document.querySelectorAll("nav [data-page]")];
+const labels = {research_retrieval:"Retrieval", document_summarizer:"Summary",
+  csv_analytics:"CSV analytics", molecular_analysis:"Molecular analysis"};
+let page = "desk";
+let lastRun = null;
+let token = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) ? "dev-token" : "";
+
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function message(id, text, error = false) {
+  const item = byId(id);
+  item.textContent = text;
+  item.classList.toggle("error", error);
+}
+const session = {"runs":[{"query":"What do the lab notes say about candidate_x solubility?","answer":"Based on the retrieved sources: Solubility of candidate_x is lower than the reference NSAIDs, ~180 ug/mL, which may complicate formulation.","citations":[{"filename":"lab_notes.txt","chunk_id":"68357d04ec10-0","page":null,"section":null,"score":0.2961,"excerpt":"Lab notebook - week 14.\nRan the kinase assay across the aspirin, ibuprofen, and candidate_x series.\nCandidate_x is the lead: single-digit-to-low-nM potency when the assay behaves.\nSolubility of candidate_x is lower than the reference NSAIDs, ~180 ug/mL, which\nmay complicate formulation. Aspirin remains highly soluble but weakly potent."},{"filename":"simulation_summary.json","chunk_id":"cc8d65fc9f1d-0","page":null,"section":null,"score":0.1987,"excerpt":"{\n  \"system\": \"target_kinase_candidate_x\",\n  \"method\": \"molecular_dynamics\",\n  \"ns_simulated\": 500,\n  \"binding_free_energy_kcal_mol\": -9.8,\n  \"rmsd_stable\": true,\n  \"notes\": \"Candidate_x maintains a stable hydrogen-bond network in the hinge region.\"\n}"},{"filename":"experiments.csv","chunk_id":"4c9b60e92652-0","page":null,"section":null,"score":0.1244,"excerpt":"experiment_id,compound,ic50_nm,solubility_ugml,replicate\nE1,aspirin,120,4200,1\nE2,aspirin,150,4100,2\nE3,ibuprofen,90,210,1\nE4,ibuprofen,88,205,2\nE5,candidate_x,12,180,1\nE6,candidate_x,9800,175,2"},{"filename":"assay_protocol.md","chunk_id":"d6053a959c29-4","page":null,"section":"Notes","score":0.1019,"excerpt":"## Notes\nCandidate_x showed the most potent inhibition in replicate 1 with an IC50 near\n12 nM, though replicate 2 was anomalous and should be repeated."}],"confidence":0.578,"agent_route":["research_retrieval","csv_analytics","molecular_analysis","document_summarizer"],"steps":[{"agent":"research_retrieval","action":"rag.answer","detail":"","latency_ms":41.16,"ts":"2026-11-30T02:48:37.655311+00:00"}],"tokens_used":312,"dataset":null,"latency_ms":41.53},{"query":"Which experiment has the lowest IC50?","answer":"Analyzed 6 rows across 3 numeric columns.\nBest by 'ic50_nm': {'experiment_id': 'E5', 'compound': 'candidate_x', 'ic50_nm': '12', 'solubility_ugml': '180', 'replicate': '1'}\nDetected 1 anomalies (e.g. row 5, ic50_nm=9800.0, z=2.236).\n  ic50_nm: mean=1710.0, std=3618.2014, min=12.0, max=9800.0\n  solubility_ugml: mean=1511.6667, std=1865.848, min=175.0, max=4200.0\n  replicate: mean=1.5, std=0.5, min=1.0, max=2.0","citations":[],"confidence":0.85,"agent_route":["csv_analytics","research_retrieval","molecular_analysis","document_summarizer"],"steps":[{"agent":"csv_analytics","action":"describe","detail":"","latency_ms":0.64,"ts":"2026-11-30T02:48:37.673703+00:00"},{"agent":"csv_analytics","action":"anomalies","detail":"","latency_ms":0.33,"ts":"2026-11-30T02:48:37.674090+00:00"}],"tokens_used":0,"dataset":{"filename":"experiments.csv","sha256":"f91b706ad1c33f110a64289907fadfd4e89e18a635defed16ae675ba046b4efe"},"latency_ms":6.83}],"health":{"status":"ok","documents":4,"chunks":8,"vectors":8,"llm":"mock","rdkit":false},"documents":[{"doc_id":"cc8d65fc9f1d","filename":"simulation_summary.json","doc_type":"json","n_chunks":1,"created_at":"2026-11-30T02:48:37.579717+00:00","sha256":"338ecebfd69cfc0d8d199aeeeb12207679a0f1b536e8c5c271a6d9ab6d084792"},{"doc_id":"68357d04ec10","filename":"lab_notes.txt","doc_type":"text","n_chunks":1,"created_at":"2026-11-30T02:48:37.528788+00:00","sha256":"c9293dc7881c88a44d88c8df3e791d7679a09afdb3bdea2dff4e6351d49b4142"},{"doc_id":"4c9b60e92652","filename":"experiments.csv","doc_type":"csv","n_chunks":1,"created_at":"2026-11-30T02:48:37.426894+00:00","sha256":"f91b706ad1c33f110a64289907fadfd4e89e18a635defed16ae675ba046b4efe"},{"doc_id":"d6053a959c29","filename":"assay_protocol.md","doc_type":"markdown","n_chunks":5,"created_at":"2026-11-30T02:48:37.366107+00:00","sha256":"cf7713c551aefaa3a21a215002d6c56e1fe62e326f9250e869d484c3b0ceb0e9"}],"metrics":{"requests":2,"total_tokens":312,"latency_ms_p50":24.18,"latency_ms_p95":41.53,"latency_ms_mean":24.18,"by_agent":{"research_retrieval":1,"csv_analytics":1}}};
+async function api(path) { return ({"/documents":session.documents, "/healthz":session.health, "/metrics":session.metrics})[path]; }
+function describe(values) {
+  const fragment = document.createDocumentFragment();
+  for (const [label, value] of values) {
+    const pair = node("div");
+    pair.append(node("dt", label), node("dd", value));
+    fragment.append(pair);
+  }
+  return fragment;
+}
+function table(headings, rows) {
+  const wrap = node("div", undefined, "shelf");
+  const element = node("table");
+  const header = element.createTHead().insertRow();
+  headings.forEach(value => { const th = node("th", value); th.scope = "col"; header.append(th); });
+  const body = element.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const value of row) tr.insertCell().textContent = value;
+  }
+  wrap.append(element);
+  return wrap;
+}
+async function health() {
+  try {
+    const result = await api("/healthz");
+    byId("service").textContent = (result.llm === "mock" ? "Offline model" : result.llm) + " · " + result.documents + " docs";
+  } catch {
+    byId("service").textContent = "API unavailable";
+  }
+}
+async function refresh() {
+  if (page === "desk") return;
+  const target = byId(page === "library" ? "documents" : "metric-body");
+  target.textContent = "Loading…";
+  try {
+    if (page === "library") {
+      const docs = await api("/documents");
+      target.replaceChildren(docs.length
+        ? table(["Filename", "Type", "Passages"], docs.map(d => [d.filename, d.doc_type, d.n_chunks]))
+        : node("p", "Your source library is empty. Add a document above or seed the sample files.", "muted"));
+    } else {
+      const data = await api("/metrics");
+      const stats = node("dl", undefined, "meta");
+      stats.append(describe([["Completed queries", data.requests], ["Median latency", data.latency_ms_p50 + " ms"],
+        ["95th percentile", data.latency_ms_p95 + " ms"], ["Reported tokens", data.total_tokens]]));
+      const counts = Object.entries(data.by_agent).map(([key, n]) => [labels[key] || key, n]);
+      target.replaceChildren(stats, counts.length ? table(["Agent", "Queries"], counts) : node("p", "No queries recorded in this process.", "muted"));
+    }
+  } catch (err) { target.replaceChildren(node("p", err.message, "error")); }
+}
+function navigate(name) {
+  page = name;
+  for (const tab of tabs) {
+    const selected = tab.dataset.page === page;
+    byId(tab.dataset.page).hidden = !selected;
+    if (selected) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+  }
+  refresh();
+}
+tabs.forEach(tab => tab.addEventListener("click", () => navigate(tab.dataset.page)));
+document.querySelectorAll("[data-refresh]").forEach(b => b.addEventListener("click", refresh));
+
+function sourceQuote(excerpt, answerText) {
+  const quote = node("blockquote", excerpt);
+  const words = answerText.trim().split(/\s+/);
+  if (words.length < 4 || words.join(" ").length > excerpt.length) return quote;
+  const escaped = words.map(word => word.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&"));
+  const match = new RegExp(escaped.join("\\s+"), "u").exec(excerpt);
+  if (match) {
+    quote.replaceChildren(excerpt.slice(0, match.index), node("mark", match[0]),
+      excerpt.slice(match.index + match[0].length));
+  }
+  return quote;
+}
+
+function showAnsweredQuestion() {
+  byId("ran-query").hidden = !lastRun || byId("question").value.trim() === lastRun.query;
+}
+byId("question").addEventListener("input", showAnsweredQuestion);
+
+function renderRun(run) {
+  lastRun = run;
+  byId("export").disabled = false;
+  showAnsweredQuestion();
+  byId("ran-query").textContent = "Answered question: " + run.query;
+  const answerText = run.answer.replace(/^Based on the retrieved sources:\s*/, "");
+  byId("answer").textContent = answerText;
+  byId("answer").classList.remove("muted");
+  const route = run.agent_route[0];
+  const meta = byId("run-meta");
+  meta.hidden = false;
+  meta.replaceChildren(describe([["Selected agent", labels[route] || route], ["Server latency", run.latency_ms + " ms"],
+    ["Agent score", Number(run.confidence).toFixed(2)]]));
+  meta.lastChild.title = "An agent-specific heuristic on a scale of 0 to 1.";
+  byId("trace").hidden = !run.steps.length;
+  byId("steps").replaceChildren(...run.steps.map(s => node("li", s.action + " · " + s.latency_ms + " ms" + (s.detail ? " · " + s.detail : ""))));
+  const panel = byId("evidence-body");
+  panel.replaceChildren();
+  const link = byId("view-passage");
+  link.hidden = true;
+  link.removeAttribute("href");
+  byId("source-count").textContent = run.citations.length + (run.dataset ? 1 : 0);
+  if (run.dataset) {
+    panel.append(node("p", "Dataset used for this run", "muted"), node("p", run.dataset.filename, "file"),
+      node("p", "SHA-256 · " + run.dataset.sha256, "file mono"));
+  }
+  for (const [i, cite] of run.citations.entries()) {
+    const card = node("details", undefined, "source");
+    card.id = "citation-" + (i + 1);
+    card.open = i === 0;
+    const heading = node("summary");
+    const loc = [cite.page ? "p. " + cite.page : "", cite.section, "match " + cite.score.toFixed(2)].filter(Boolean);
+    heading.append(node("span", cite.filename, "file"), node("span", loc.join(" · "), "location"));
+    const content = node("div", undefined, "content");
+    const quote = sourceQuote(cite.excerpt || "Source text unavailable.", answerText);
+    if (link.hidden && quote.querySelector("mark")) {
+      link.href = "#" + card.id;
+      link.hidden = false;
+    }
+    content.append(quote, node("code", cite.chunk_id));
+    card.append(heading, content);
+    panel.append(card);
+  }
+  if (!panel.childElementCount) panel.append(node("p", "This run returned no cited passages.", "muted"));
+}
+byId("view-passage").addEventListener("click", event => {
+  event.preventDefault();
+  const card = document.querySelector(event.currentTarget.hash);
+  if (!card) return;
+  card.open = true;
+  card.querySelector("summary").focus({preventScroll:true});
+  card.scrollIntoView({block:"center"});
+});
+byId("mode").addEventListener("change", () => {
+  const isCsv = byId("mode").value === "csv";
+  byId("csv-area").hidden = !isCsv;
+  byId("csv").required = isCsv;
+});
+byId("example").addEventListener("click", () => {
+  byId("question").value = byId("mode").value === "csv" ? "Which experiment has the lowest IC50?" : "What do the lab notes say about candidate_x solubility?";
+  byId("question").focus();
+  showAnsweredQuestion();
+});
+byId("ask").addEventListener("submit", async event => {
+  event.preventDefault();
+  const query = byId("question").value.trim();
+  if (!query) { byId("question").focus(); return; }
+  byId("submit").disabled = true;
+  message("message", "Running query…");
+  try {
+    let result;
+    if (byId("mode").value === "csv") {
+      const data = new FormData();
+      data.append("file", byId("csv").files[0]);
+      data.append("query", query);
+      result = await api("/analyze-csv", {method:"POST", body:data});
+    } else {
+      result = await api("/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({query})});
+    }
+    renderRun(result);
+    message("message", "Query complete.");
+  } catch (err) { message("message", err.message, true); }
+  finally { byId("submit").disabled = false; }
+});
+byId("export").addEventListener("click", () => {
+  if (!lastRun) return;
+  const blob = new Blob([JSON.stringify(lastRun, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = node("a"); a.href = url; a.download = "agentchem-run.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+byId("upload").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = event.target.querySelector("button");
+  button.disabled = true;
+  message("upload-msg", "Adding document…");
+  try {
+    const data = new FormData(); data.append("file", byId("doc").files[0]);
+    const result = await api("/upload", {method:"POST", body:data});
+    message("upload-msg", result.filename + (result.deduplicated ? " is already in the library." : " added."));
+    byId("upload").reset();
+    await refresh();
+  } catch (err) { message("upload-msg", err.message, true); }
+  finally { button.disabled = false; }
+});
+byId("access").addEventListener("click", () => {byId("token").value = token; byId("auth").showModal();});
+byId("cancel").addEventListener("click", () => byId("auth").close());
+byId("auth-form").addEventListener("submit", e => {
+  e.preventDefault(); token = byId("token").value.trim(); byId("auth").close(); refresh();
+});
+function selectExample(){
+  const run = session.runs[Number(byId("recorded-run").value)];
+  byId("question").value = run.query;
+  byId("sample-question").textContent = run.query;
+  renderRun(run);
+}
+byId("recorded-run").addEventListener("change", selectExample);
+byId("service").textContent = "Recorded session";
+selectExample();</script>
+</body></html>

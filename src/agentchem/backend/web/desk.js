@@ -90,12 +90,31 @@ function navigate(name) {
 tabs.forEach(tab => tab.addEventListener("click", () => navigate(tab.dataset.page)));
 document.querySelectorAll("[data-refresh]").forEach(b => b.addEventListener("click", refresh));
 
+function sourceQuote(excerpt, answerText) {
+  const quote = node("blockquote", excerpt);
+  const words = answerText.trim().split(/\s+/);
+  if (words.length < 4 || words.join(" ").length > excerpt.length) return quote;
+  const escaped = words.map(word => word.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&"));
+  const match = new RegExp(escaped.join("\\s+"), "u").exec(excerpt);
+  if (match) {
+    quote.replaceChildren(excerpt.slice(0, match.index), node("mark", match[0]),
+      excerpt.slice(match.index + match[0].length));
+  }
+  return quote;
+}
+
+function showAnsweredQuestion() {
+  byId("ran-query").hidden = !lastRun || byId("question").value.trim() === lastRun.query;
+}
+byId("question").addEventListener("input", showAnsweredQuestion);
+
 function renderRun(run) {
   lastRun = run;
   byId("export").disabled = false;
-  byId("ran-query").hidden = false;
-  byId("ran-query").textContent = run.query;
-  byId("answer").textContent = run.answer;
+  showAnsweredQuestion();
+  byId("ran-query").textContent = "Answered question: " + run.query;
+  const answerText = run.answer.replace(/^Based on the retrieved sources:\s*/, "");
+  byId("answer").textContent = answerText;
   byId("answer").classList.remove("muted");
   const route = run.agent_route[0];
   const meta = byId("run-meta");
@@ -107,6 +126,9 @@ function renderRun(run) {
   byId("steps").replaceChildren(...run.steps.map(s => node("li", s.action + " · " + s.latency_ms + " ms" + (s.detail ? " · " + s.detail : ""))));
   const panel = byId("evidence-body");
   panel.replaceChildren();
+  const link = byId("view-passage");
+  link.hidden = true;
+  link.removeAttribute("href");
   byId("source-count").textContent = run.citations.length + (run.dataset ? 1 : 0);
   if (run.dataset) {
     panel.append(node("p", "Dataset used for this run", "muted"), node("p", run.dataset.filename, "file"),
@@ -114,17 +136,31 @@ function renderRun(run) {
   }
   for (const [i, cite] of run.citations.entries()) {
     const card = node("details", undefined, "source");
+    card.id = "citation-" + (i + 1);
     card.open = i === 0;
     const heading = node("summary");
     const loc = [cite.page ? "p. " + cite.page : "", cite.section, "match " + cite.score.toFixed(2)].filter(Boolean);
     heading.append(node("span", cite.filename, "file"), node("span", loc.join(" · "), "location"));
     const content = node("div", undefined, "content");
-    content.append(node("blockquote", cite.excerpt || "Source text unavailable."), node("code", cite.chunk_id));
+    const quote = sourceQuote(cite.excerpt || "Source text unavailable.", answerText);
+    if (link.hidden && quote.querySelector("mark")) {
+      link.href = "#" + card.id;
+      link.hidden = false;
+    }
+    content.append(quote, node("code", cite.chunk_id));
     card.append(heading, content);
     panel.append(card);
   }
   if (!panel.childElementCount) panel.append(node("p", "This run returned no cited passages.", "muted"));
 }
+byId("view-passage").addEventListener("click", event => {
+  event.preventDefault();
+  const card = document.querySelector(event.currentTarget.hash);
+  if (!card) return;
+  card.open = true;
+  card.querySelector("summary").focus({preventScroll:true});
+  card.scrollIntoView({block:"center"});
+});
 byId("mode").addEventListener("change", () => {
   const isCsv = byId("mode").value === "csv";
   byId("csv-area").hidden = !isCsv;
@@ -133,6 +169,7 @@ byId("mode").addEventListener("change", () => {
 byId("example").addEventListener("click", () => {
   byId("question").value = byId("mode").value === "csv" ? "Which experiment has the lowest IC50?" : "What do the lab notes say about candidate_x solubility?";
   byId("question").focus();
+  showAnsweredQuestion();
 });
 byId("ask").addEventListener("submit", async event => {
   event.preventDefault();
